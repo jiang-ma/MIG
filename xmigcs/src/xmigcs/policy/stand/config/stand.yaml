@@ -1,0 +1,100 @@
+model_path: "policy_2025-12-31_10-29-01_515000_pd.onnx"  
+motor_num: 31        # 电机数量
+actions_size: 14     # action的大小
+dt: 0.01
+# warm_start_time: 0.01   # 平滑过渡时长（秒），启动策略时对目标关节进行一秒线性插值
+
+control:
+  # gait_cycle_period: 0.9
+  # action_scale: 0.25               # 动作缩放比例
+  decimation: 1                   # 策略下发频率控制
+
+normalization:
+  clip_scales:
+    clip_observations: 100. #18.0mlp
+    clip_actions: 100. #18.0
+  obs_scales:
+    lin_vel: 1.0                  # 线速度缩放因子
+    ang_vel: 1.0                  # 角速度缩放因子
+    dof_pos: 1.0                  # 关节位置缩放因子
+    dof_vel: 1.0                  # 关节速度缩放因子
+
+size:
+  num_hist: 10                     # 历史观测帧数
+  observations_size: 72          # 单帧观测长度
+
+gain_joint_names: [
+  "hip_pitch_l_joint", "hip_pitch_r_joint", "waist_yaw_joint",
+  "hip_roll_l_joint", "hip_roll_r_joint", "waist_roll_joint",
+  "hip_yaw_l_joint", "hip_yaw_r_joint", "waist_pitch_joint",
+  "knee_pitch_l_joint", "knee_pitch_r_joint",
+  "shoulder_pitch_l_joint", "shoulder_pitch_r_joint",
+  "ankle_pitch_l_joint", "ankle_pitch_r_joint",
+  "shoulder_roll_l_joint", "shoulder_roll_r_joint",
+  "ankle_roll_l_joint", "ankle_roll_r_joint",
+  "shoulder_yaw_l_joint", "shoulder_yaw_r_joint",
+  "elbow_pitch_l_joint", "elbow_pitch_r_joint"
+]
+
+# These gains are copied from the currently configured ONNX model metadata
+# and are expected to stay in the same order as gain_joint_names.
+# kps: [
+#   300.0, 300.0, 400.0,
+#   300.0, 300.0, 400.0,
+#   150.0, 150.0, 400.0,
+#   350.0, 350.0,
+#   150.0, 150.0,
+#   30.0, 30.0,
+#   50.0, 50.0,
+#   16.8, 16.8,
+#   50.0, 50.0,
+#   150.0, 150.0
+# ]
+
+kps: [
+  300.0, 300.0, 400.0,
+  300.0, 300.0, 400.0,
+  150.0, 150.0, 400.0,
+  350.0, 350.0,
+  150.0, 150.0,
+  30.0, 30.0,
+  50.0, 50.0,
+  16.8, 16.8,
+  50.0, 50.0,
+  150.0, 150.0
+]
+
+kds: [
+  20.0, 20.0, 10.0,
+  20.0, 20.0, 35.0,
+  10.0, 10.0, 20.0,
+  20.0, 20.0,
+  5.0, 5.0,
+  5.0, 5.0,
+  2.5, 2.5,
+  2.8, 2.8,
+  2.5, 2.5,
+  5.0, 5.0
+]
+
+# kds: [
+#   10.0, 10.0, 10.0,
+#   10.0, 10.0, 30.0,
+#   5.0, 5.0, 20.0,
+#   10.0, 10.0,
+#   5.0, 5.0,
+#   2.5, 2.5,
+#   2.5, 2.5,
+#   1.4, 1.4,
+#   2.5, 2.5,
+#   5.0, 5.0
+# ]
+
+# init_state:
+#   default_joint_angles: [
+#     -0.2, 0.0, -0.0, 0.42, -0.23, 0.0,   # 左腿
+#     -0.2, 0.0, -0.0, 0.42, -0.23, 0.0,   # 右腿
+#     0.0, 0.0, 0.0,                   # 腰
+#     0.35, 0.18, 0.0, -0.87, # 左臂
+#     0.35, -0.18, 0.0, -0.87, # 右臂
+#   ]

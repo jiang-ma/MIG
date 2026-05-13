@@ -1,0 +1,24 @@
+# Local backups (often huge)
+*.zip
+
+# ROS 2 colcon workspace artifacts
+ros2ws/build/
+ros2ws/install/
+ros2ws/log/
+
+# Python virtual environments
+xmigcs/.venv/
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+*~

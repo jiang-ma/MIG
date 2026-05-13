@@ -1,0 +1,390 @@
+motor_num: 31        # 电机数量
+# actions_size: 12     # action的大小
+dt: 0.01
+
+sim: false # true:仿真模式 false:真机模式，一定要修改
+
+debug: false
+
+control_tool: joystick # joystick, xbox, keyboard
+
+joystick:
+  long_press_thresholds:
+    a: 1.0
+    c: 0.5
+
+  # press_counters: 标量为最小间隔（秒）；也可用 dict 同时设 max_interval，超过该间隔再按下且计数非零则先清零序列
+  # 例: c: { min_interval: 0.4, max_interval: 1.2 }
+  press_counters:
+    a:
+      min_interval: 0.4
+      max_interval: 0.5
+    b:
+      min_interval: 0.4
+      max_interval: 1.0
+    c:
+      min_interval: 0.025
+      max_interval: 0.6
+    d:
+      min_interval: 0.4
+      max_interval: 1.0
+
+  initial_height: 0.957
+  max_height: 0.991
+  min_height: 0.791
+  x_command_offset: 0.0
+  y_command_offset: 0.0
+  yaw_command_offset: 0.0
+  max_x_plus_speed: 2.2
+  max_x_minus_speed: 0.5
+  max_y_speed: 0.5
+  max_yaw_speed: 0.8
+  # 状态速度配置
+  state_speed_limits:
+    NAVIGATE:
+      max_x_plus: 0.8
+      max_x_minus: 0.4
+      max_y: 0.6
+      max_yaw: 1.0
+      x_command_offset: 0.0
+      y_command_offset: 0.0
+      yaw_command_offset: 0.0
+    HBWALK:
+      max_x_plus: 0.0
+      max_x_minus: 0.0
+      max_y: 0.0
+      max_yaw: 0.0
+      x_command_offset: 0.0
+      y_command_offset: 0.0
+      yaw_command_offset: 0.0
+    SWR:
+      max_x_plus: 2.2
+      max_x_minus: 0.5
+      max_y: 0.5
+      max_yaw: 1.0
+      x_command_offset: 0.0
+      y_command_offset: 0.0
+      yaw_command_offset: 0.0
+    # START:
+    #   max_x_plus: 1.0
+    #   max_x_minus: 0.5
+    #   max_y: 0.5
+    #   max_yaw: 1.0
+    #   x_command_offset: 0.0
+    #   y_command_offset: 0.0
+    #   yaw_command_offset: 0.0
+    # WALKAMP:
+    #   max_x_plus: 1.0
+    #   max_x_minus: 0.5
+    #   max_y: 0.5
+    #   max_yaw: 0.8
+    #   x_command_offset: 0.0
+    #   y_command_offset: 0.0
+    #   yaw_command_offset: 0.0
+
+keyboard:
+  initial_height: 0.90
+  forward_command_offset: 0.0
+  lateral_command_offset: 0.0
+  rotation_command_offset: 0
+  height_step: 0.05
+  max_forward_speed: 1.5
+  max_lateral_speed: 0.5
+  max_rotation_speed: 0.8
+
+xbox:
+  # 其他配置参数
+  initial_height: 0.89
+  forward_command_offset: 0.0
+  lateral_command_offset: 0.0
+  rotation_command_offset: 0.0
+  height_step: 0.05
+
+
+states:
+  STOP: 0
+  STANDZERO: 1
+  HBWALK: 2
+  # KNEELDOWNUP: 3
+  DAMPING: 4
+  # NOGRAVITY: 5
+  # BEYONDZERO: 6
+  # KNEELDOWN: 7
+  # STAND: 8
+  # NAVIGATE: 9
+  # WALKAMP: 10
+  NIUKUA: 11
+  SWR: 12
+  LAYUPZERO: 13
+  LAYUP: 14
+  # CHAIRDOWNUP: 13
+  # KNEELDOWNNOARM: 14
+  # PANOARM: 15
+  HYL: 16
+  # LIEDOWN: 17
+  SITRISEZERO: 17
+  SITRISE: 18
+
+init_state: STOP
+transitions:
+  gotoSTART:
+    - {from: STANDZERO, to: SWR}
+    - {from: SWR, to: SWR}
+    - {from: HBWALK, to: SWR}
+    - {from: NIUKUA, to: SWR}
+    - {from: HYL, to: SWR}
+    - {from: LAYUPZERO, to: LAYUP}
+    - {from: LAYUP, to: SWR}
+    - {from: SITRISEZERO, to: SITRISE}
+    - {from: SITRISE, to: SWR}
+
+  gotoSTOP: # 进入停止状态, 所有状态都可以进入停止状态，自动注册切换到STOP状态，无需在配置文件中添加
+    - {from: STOP, to: STOP}
+    # - {from: ZERO, to: STOP}
+    - {from: HBWALK, to: STOP}
+    # - {from: KNEELDOWNUP, to: STOP}
+    - {from: DAMPING, to: STOP}
+    - {from: NOGRAVITY, to: STOP}
+    - {from: STAND, to: STOP}
+    - {from: WALKAMP, to: STOP}
+    - {from: NIUKUA, to: STOP}
+    - {from: SWR, to: STOP}
+    - {from: NAVIGATE, to: STOP}
+    # - {from: KNEELDOWN, to: STOP}
+    # - {from: CHAIRDOWNUP, to: STOP}
+    # - {from: KNEELDOWNNOARM, to: STOP}
+    - {from: LAYUP, to: STOP}
+    - {from: HYL, to: STOP}
+    - {from: LIEDOWN, to: STOP}
+
+
+  gotoZERO:
+    # - {from: ZERO, to: ZERO}
+    # - {from: STOP, to: ZERO}
+    # - {from: NOGRAVITY, to: ZERO}
+    - {from: STOP, to: ["LAYUPZERO", "SITRISEZERO", "STANDZERO"]}
+    # - {from: STOP, to: SITDOWNZERO}
+    # - {from: STOP, to: STANDZERO}
+    - {from: STANDZERO, to: STANDZERO}
+    - {from: LAYUPZERO, to: LAYUPZERO}
+    - {from: SITRISEZERO, to: SITRISEZERO}
+
+  gotoHBWALK:
+    - {from: HBWALK, to: HBWALK}
+    # - {from: ZERO, to: HBWALK}
+    # - {from: WALKAMP, to: HBWALK}
+    # - {from: STAND, to: HBWALK}
+    - {from: SWR, to: HBWALK}
+    - {from: NAVIGATE, to: HBWALK}
+    # - {from: CHAIRDOWNUP, to: HBWALK}
+    # - {from: KNEELDOWNUP, to: HBWALK}
+    # - {from: KNEELDOWNNOARM, to: HBWALK}
+
+  # gotoKNEELDOWNUP:
+  #   - {from: KNEELDOWNUP, to: KNEELDOWNUP}
+  #   - {from: HBWALK, to: KNEELDOWNUP}
+  #   - {from: STAND, to: KNEELDOWNUP}
+
+  gotoDAMPING: # 进入阻尼状态, 所有状态都可以进入阻尼状态，自动注册切换到DAMPING状态，无需在配置文件中添加
+    - {from: DAMPING, to: DAMPING}
+    - {from: STOP, to: DAMPING}
+
+  # gotoKNEELDOWN:
+  #   - {from: KNEELDOWN, to: KNEELDOWN}
+  #   - {from: HBWALK, to: KNEELDOWN}
+  #   - {from: STAND, to: KNEELDOWN}
+  
+  gotoSTAND:
+    - {from: STAND, to: STAND}
+    - {from: HBWALK, to: STAND}
+    - {from: ZERO, to: STAND}
+    - {from: NAVIGATE, to: STAND}
+
+  gotoNOGRAVITY:
+    - {from: NOGRAVITY, to: NOGRAVITY}
+    - {from: ZERO, to: NOGRAVITY}
+    
+  gotoWALKAMP:
+    - {from: WALKAMP, to: WALKAMP}
+    - {from: ZERO, to: WALKAMP}
+    - {from: HBWALK, to: WALKAMP}
+    - {from: STAND, to: WALKAMP}
+    - {from: NIUKUA, to: WALKAMP}
+    - {from: SWR, to: WALKAMP}
+    - {from: LAYUP, to: WALKAMP}
+    - {from: HYL, to: WALKAMP}
+
+
+  gotoNIUKUA:
+    - {from: NIUKUA, to: NIUKUA}
+    - {from: WALKAMP, to: NIUKUA}
+    - {from: SWR, to: NIUKUA}
+    # - {from: HYL, to: NIUKUA}
+
+  # gotoSWR:
+  #   - {from: SWR, to: SWR}
+  #   - {from: ZERO, to: SWR}
+  #   - {from: WALKAMP, to: SWR}
+  #   - {from: HBWALK, to: SWR}
+  #   # - {from: NAVIGATE, to: SWR}
+  #   - {from: NIUKUA, to: SWR}
+  #   - {from: HYL, to: SWR}
+
+    
+  gotoNAVIGATE:
+    - {from: NAVIGATE, to: NAVIGATE}
+    - {from: ZERO, to: NAVIGATE}
+    - {from: WALKAMP, to: NAVIGATE}
+    - {from: NAVIGATE, to: NAVIGATE}
+    - {from: HBWALK, to: NAVIGATE}
+    - {from: STAND, to: NAVIGATE}
+
+  # gotoCHAIRDOWNUP:
+  #   - {from: CHAIRDOWNUP, to: CHAIRDOWNUP}
+  #   - {from: HBWALK, to: CHAIRDOWNUP}
+  #   - {from: STAND, to: CHAIRDOWNUP}
+
+  # gotoKNEELDOWNNOARM:
+  #   - {from: KNEELDOWNNOARM, to: KNEELDOWNNOARM}
+  #   - {from: HBWALK, to: KNEELDOWNNOARM}
+  #   - {from: STAND, to: KNEELDOWNNOARM}
+  #   - {from: WALKAMP, to: KNEELDOWNNOARM}
+
+  # gotoPANOARM:
+  #   - {from: PANOARM, to: PANOARM}
+  #   - {from: HBWALK, to: PANOARM}
+  #   - {from: STAND, to: PANOARM}
+
+  # gotoLAYUPZERO:
+  #   - {from: LAYUPZERO, to: LAYUPZERO}
+  #   - {from: STOP, to: LAYUPZERO}
+
+  # gotoLAYUP:
+  #   - {from: LAYUP, to: LAYUP}
+  #   - {from: LAYUPZERO, to: LAYUP}
+
+  gotoHYL:
+    - {from: HYL, to: HYL}
+    - {from: WALKAMP, to: HYL}
+    - {from: SWR, to: HYL}
+    # - {from: NIUKUA, to: HYL}
+  
+  gotoLIEDOWN:
+    - {from: LIEDOWN, to: LIEDOWN}
+    - {from: SWR, to: LIEDOWN}
+
+robot_interface:
+  clip_actions: false
+  head_control_status: ["STANDZERO", "LAYUPZERO", "SITRISEZERO"] # 这些状态下头部不受控制，保持初始位置
+  waist_control_status: ["STANDZERO", "STOP", "STAND", "DAMPING", "NIUKUA", "NOGRAVITY", "SWR", "LAYUP", "LAYUPZERO", "HYL", "LIEDOWN", "SITRISEZERO", "SITRISE"] # 这些状态下腰部不受控制，保持初始位置
+  legs_control_status: [] #空代表都允许控制，仅腿部是这个逻辑
+  arms_control_status: ["STANDZERO", "STOP", "DAMPING", "NIUKUA", "NOGRAVITY", "SWR", "LAYUP", "LAYUPZERO", "HYL" , "LIEDOWN", "SITRISEZERO", "SITRISE"] # 这些状态下手臂不受控制，保持初始位置
+  left_arm_only_status: []
+  right_arm_only_status: []
+  dynamic_inter_status: ["HBWALK", "STAND",] # 需要根据双臂位置计算力矩进行动力学插值
+  imu_ypr_offset: [0.0, 0.0, 0.0] # 角度偏移，单位：度
+  zero_pos: [
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0
+      ]
+  # 电流转力矩系数
+  # ct_scale: [
+  #           2.1, 2.1, 3.207, 2.673, 2.6, 2.6,
+  #           2.1, 2.1, 3.207, 2.673, 2.6, 2.6,
+  #           3.207, 3.207, 3.207,
+  #           3.207, 2.28, 5.89, 5.89, 3.35, 2.3, 2.3,
+  #           3.207, 2.28, 5.89, 5.89, 3.35, 2.3, 2.3
+  #     ]
+  ct_scale_sim: [
+            1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+            1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+            1.0, 1.0, 1.0,
+            1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+            1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+            1.0, 1.0,
+      ]
+  ct_scale_real: [
+            2.1, 2.1, 2.44, 3.26, 2.6, 2.6,
+            2.1, 2.1, 2.44, 3.26, 2.6, 2.6,
+            3.2, 2.44, 2.44,
+            2.1, 2.35, 1.4, 2.35, 1.4, 1.4, 1.4,
+            2.1, 2.35, 1.4, 2.35, 1.4, 1.4, 1.4,
+      ]
+  disable_joints: false
+
+  # 关节限位配置
+  joint_limits:
+    # 腿部关节
+    l_hip_pitch:     {min: -3.14, max: 3.14}   # -180° to 180°
+    l_hip_roll:      {min: -0.47, max: 2.62}   # -27° to 150°
+    l_hip_yaw:       {min: -1.57, max: 4.54}   # -90° to 260°
+    l_knee:          {min: -0.09, max: 2.53}   # -5° to 145°
+    l_ankle_pitch:   {min: -1.22, max: 0.52}   # -70° to 30°
+    l_ankle_roll:    {min: -0.52, max: 0.52}   # -30° to 30°
+
+    r_hip_pitch:     {min: -3.14, max: 3.14}   # -180° to 180°
+    r_hip_roll:      {min: -0.47, max: 2.62}   # -27° to 150°
+    r_hip_yaw:       {min: -1.57, max: 4.54}   # -90° to 260°
+    r_knee:          {min: -0.09, max: 2.53}   # -5° to 145°
+    r_ankle_pitch:   {min: -1.22, max: 0.52}   # -70° to 30°
+    r_ankle_roll:    {min: -0.52, max: 0.52}   # -30° to 30°
+
+    # 腰部关节
+    waist_yaw:       {min: -2.97, max: 3.14}   # -170° to 180°
+    waist_roll:      {min: -0.52, max: 0.52}   # -30° to 30°
+    waist_pitch:     {min: -0.52, max: 1.05}   # -30° to 60°
+
+    # 左臂关节
+    l_shoulder_pitch: {min: -2.97, max: 2.97}  # -170° to 170°
+    l_shoulder_roll:  {min: -0.26, max: 3.40}  # -15° to 195°
+    l_shoulder_yaw:   {min: -2.97, max: 2.97}  # -170° to 170°
+    l_elbow:          {min: -2.62 , max: 0.26}  # -150° to 15°
+    l_wrist_yaw:      {min: -2.97, max: 2.97}  # -170° to 170°
+    l_wrist_pitch:    {min: -1.31, max: 1.40}  # -75° to 80°
+    l_wrist_roll:     {min: -1.05, max: 0.79}  # -60° to 45°
+
+    # 右臂关节
+    r_shoulder_pitch: {min: -2.97, max: 2.97}  # -170° to 170°
+    r_shoulder_roll:  {min: -3.40, max: 0.26}  # -195° to 15°
+    r_shoulder_yaw:   {min: -2.97, max: 2.97}  # -170° to 170°
+    r_elbow:          {min: -2.62, max: 0.26}  # -150° to 15°
+    r_wrist_yaw:      {min: -2.97, max: 2.97}  # -170° to 170°
+    r_wrist_pitch:    {min: -1.31, max: 1.40}  # -75° to 80°
+    r_wrist_roll:     {min: -0.79, max: 1.05}  # -45° to 60°
+
+
+  # 过渡时间配置
+  trans_time:
+    # 1. 全局默认时间（优先级最低）
+    default_time: 1
+    # 2. 各状态的配置
+    state_trans_time:
+      STAND:
+        # 该状态的默认时间（覆盖全局默认）
+        default_trans_time: 0.5
+        # 3. 特定前置状态的时间（优先级最高）
+        last_state:
+          NAVIGATE: 0.5      # 从NAVIGATE进入STAND
+          HBWALK: 0.8        # 从HBWALK进入STAND
+          # 其他未列出的前置状态，使用 default_trans_time 或全局默认
+      NIUKUA:
+        default_trans_time: 0.3
+      
+      SWR:
+        default_trans_time: 0.5
+        
+      HYL:
+        default_trans_time: 0.5
+      SITRISEZERO:
+        default_trans_time: 0.0
+
+    
+  # 脚踝并联关节Kp,Kd
+  ankle_kp_p: [15.0, 15.0, 15.0, 15.0] # ankle_pitch_left, ankle_roll_left, ankle_pitch_right, ankle_roll_right
+  ankle_kd_p: [1.25, 1.25, 1.25, 1.25]
+  # 通讯方式
+  comm_mode: "ros2" # lpc, shm_rpc, tcp_rpc, ros2, ros2_bridge (新接口消息格式)
